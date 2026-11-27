@@ -1,0 +1,8 @@
+// Pacote `matematica`: operações matemáticas em português, escrito em Delégua.
+//
+// Ponto de entrada do pacote (veja pacoteca.jsonc). Uso:
+//
+//     importar tudo como matematica de "matematica"
+//
+// A interface segue a do pacote npm @designliquido/delegua-matematica, usado pelo delegua-node,
+// para que o mesmo programa funcione em todas as realizações.

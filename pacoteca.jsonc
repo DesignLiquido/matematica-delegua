@@ -1,0 +1,14 @@
+{
+  // Nome usado na declaração 'importar': importar tudo como matematica de "matematica"
+  "nome": "matematica",
+  "descricao": "Operações matemáticas em português, escrito em Delégua.",
+  "versao": "0.1.0",
+
+  // Pacote puramente em Delégua: o mesmo código serve a todas as realizações.
+  "realizacoes": ["node", "llvm"],
+  "pontoDeEntrada": "fontes/matematica.delegua",
+
+  "dependencias": {},
+
+  "simbolos": []
+}
