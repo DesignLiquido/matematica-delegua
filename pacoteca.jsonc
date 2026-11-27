@@ -10,5 +10,41 @@
 
   "dependencias": {},
 
-  "simbolos": []
+  "simbolos": [
+    { "tipo": "funcao", "nome": "exp", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "e elevado a x." },
+    { "tipo": "funcao", "nome": "logaritmo", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "Logaritmo natural." },
+    { "tipo": "funcao", "nome": "potencia", "tipoRetorno": "número", "argumentos": [{ "nome": "base", "tipo": "número" }, { "nome": "expoente", "tipo": "número" }], "documentacao": "base elevada ao expoente." },
+    { "tipo": "funcao", "nome": "raizQuadrada", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "Raiz quadrada." },
+    { "tipo": "funcao", "nome": "aleatorio", "tipoRetorno": "número", "argumentos": [], "documentacao": "Número aleatório em [0, 1)." },
+    { "tipo": "funcao", "nome": "pi", "tipoRetorno": "número", "argumentos": [], "documentacao": "A constante π." },
+    { "tipo": "funcao", "nome": "graus", "tipoRetorno": "número", "argumentos": [{ "nome": "radianos", "tipo": "número" }], "documentacao": "Radianos em graus." },
+    { "tipo": "funcao", "nome": "radiano", "tipoRetorno": "número", "argumentos": [{ "nome": "graus", "tipo": "número" }], "documentacao": "Graus em radianos." },
+    { "tipo": "funcao", "nome": "seno", "tipoRetorno": "número", "argumentos": [{ "nome": "angulo", "tipo": "número" }], "documentacao": "Seno (radianos)." },
+    { "tipo": "funcao", "nome": "cosseno", "tipoRetorno": "número", "argumentos": [{ "nome": "angulo", "tipo": "número" }], "documentacao": "Cosseno (radianos)." },
+    { "tipo": "funcao", "nome": "tangente", "tipoRetorno": "número", "argumentos": [{ "nome": "angulo", "tipo": "número" }], "documentacao": "Tangente (radianos)." },
+    { "tipo": "funcao", "nome": "arcoSeno", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "Arco seno, em radianos." },
+    { "tipo": "funcao", "nome": "arcoCosseno", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "Arco cosseno, em radianos." },
+    { "tipo": "funcao", "nome": "arcoTangente", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "Arco tangente, em radianos." },
+    { "tipo": "funcao", "nome": "arredondarParaBaixo", "tipoRetorno": "número", "argumentos": [{ "nome": "x", "tipo": "número" }], "documentacao": "Maior inteiro menor ou igual a x." },
+    { "tipo": "funcao", "nome": "aprox", "tipoRetorno": "qualquer", "argumentos": [{ "nome": "valor", "tipo": "qualquer" }, { "nome": "casasDecimais", "tipo": "número" }], "documentacao": "Número em texto com as casas decimais, ou vetor/matriz arredondados." },
+    { "tipo": "funcao", "nome": "pontosAleatorios", "tipoRetorno": "vetor", "argumentos": [{ "nome": "numeroPontos", "tipo": "número" }], "documentacao": "Passeio aleatório a partir de 100." },
+    { "tipo": "funcao", "nome": "limite", "tipoRetorno": "número", "argumentos": [{ "nome": "valor", "tipo": "número" }, { "nome": "minimo", "tipo": "número" }, { "nome": "maximo", "tipo": "número" }], "documentacao": "Restringe o valor ao intervalo." },
+    { "tipo": "funcao", "nome": "jurosSimples", "tipoRetorno": "número", "argumentos": [{ "nome": "capital", "tipo": "número" }, { "nome": "taxaDeJuros", "tipo": "número" }, { "nome": "tempo", "tipo": "número" }], "documentacao": "Juros simples (taxa em porcentagem)." },
+    { "tipo": "funcao", "nome": "jurosCompostos", "tipoRetorno": "número", "argumentos": [{ "nome": "capital", "tipo": "número" }, { "nome": "taxaDeJuros", "tipo": "número" }, { "nome": "tempo", "tipo": "número" }], "documentacao": "Juros compostos (taxa em porcentagem)." },
+    { "tipo": "funcao", "nome": "xVertice", "tipoRetorno": "número", "argumentos": [{ "nome": "a", "tipo": "número" }, { "nome": "b", "tipo": "número" }, { "nome": "c", "tipo": "número" }], "documentacao": "Abscissa do vértice da parábola." },
+    { "tipo": "funcao", "nome": "yVertice", "tipoRetorno": "número", "argumentos": [{ "nome": "a", "tipo": "número" }, { "nome": "b", "tipo": "número" }, { "nome": "c", "tipo": "número" }], "documentacao": "Ordenada do vértice da parábola." },
+    { "tipo": "funcao", "nome": "linspace", "tipoRetorno": "vetor", "argumentos": [{ "nome": "valorInicial", "tipo": "número" }, { "nome": "valorDeParada", "tipo": "número" }, { "nome": "cardinalidade", "tipo": "número" }], "documentacao": "Valores igualmente espaçados." },
+    { "tipo": "funcao", "nome": "somaElementosMatriz", "tipoRetorno": "número", "argumentos": [{ "nome": "matriz", "tipo": "vetor" }], "documentacao": "Soma dos elementos de vetor ou matriz." },
+    { "tipo": "funcao", "nome": "gerarPontosAbscissa", "tipoRetorno": "vetor", "argumentos": [{ "nome": "distancia", "tipo": "número" }, { "nome": "valorPontoCentral", "tipo": "número" }, { "nome": "numeroPontos", "tipo": "número" }], "documentacao": "Abscissas centradas no valor dado." },
+    { "tipo": "funcao", "nome": "areaCirculo", "tipoRetorno": "número", "argumentos": [{ "nome": "raio", "tipo": "número" }], "documentacao": "Área do círculo." },
+    { "tipo": "funcao", "nome": "areaQuadrado", "tipoRetorno": "número", "argumentos": [{ "nome": "lado", "tipo": "número" }], "documentacao": "Área do quadrado." },
+    { "tipo": "funcao", "nome": "areaRetangulo", "tipoRetorno": "número", "argumentos": [{ "nome": "ladoX", "tipo": "número" }, { "nome": "ladoY", "tipo": "número" }], "documentacao": "Área do retângulo." },
+    { "tipo": "funcao", "nome": "areaLosango", "tipoRetorno": "número", "argumentos": [{ "nome": "diagonalMaior", "tipo": "número" }, { "nome": "diagonalMenor", "tipo": "número" }], "documentacao": "Área do losango." },
+    { "tipo": "funcao", "nome": "areaTrapezio", "tipoRetorno": "número", "argumentos": [{ "nome": "baseMaior", "tipo": "número" }, { "nome": "baseMenor", "tipo": "número" }, { "nome": "altura", "tipo": "número" }], "documentacao": "Área do trapézio." },
+    { "tipo": "funcao", "nome": "areaTriangulo", "tipoRetorno": "número", "argumentos": [{ "nome": "base", "tipo": "número" }, { "nome": "altura", "tipo": "número" }], "documentacao": "Área do triângulo." },
+    { "tipo": "funcao", "nome": "distanciaDoisPontos", "tipoRetorno": "número", "argumentos": [{ "nome": "x1", "tipo": "número" }, { "nome": "x2", "tipo": "número" }, { "nome": "y1", "tipo": "número" }, { "nome": "y2", "tipo": "número" }], "documentacao": "Distância entre (x1, y1) e (x2, y2)." },
+    { "tipo": "funcao", "nome": "pontoMedio", "tipoRetorno": "vetor", "argumentos": [{ "nome": "x1", "tipo": "número" }, { "nome": "x2", "tipo": "número" }, { "nome": "y1", "tipo": "número" }, { "nome": "y2", "tipo": "número" }], "documentacao": "Ponto médio [x, y]." },
+    { "tipo": "funcao", "nome": "comprimentoVetor", "tipoRetorno": "número", "argumentos": [{ "nome": "vetor", "tipo": "vetor" }], "documentacao": "Quantidade de elementos." },
+    { "tipo": "funcao", "nome": "numeroOcorrencias", "tipoRetorno": "número", "argumentos": [{ "nome": "vetor", "tipo": "vetor" }, { "nome": "valor", "tipo": "qualquer" }], "documentacao": "Quantas vezes o valor aparece." }
+  ]
 }

@@ -4,5 +4,488 @@
 //
 //     importar tudo como matematica de "matematica"
 //
-// A interface segue a do pacote npm @designliquido/delegua-matematica, usado pelo delegua-node,
-// para que o mesmo programa funcione em todas as realizações.
+//     escreva(matematica.raizQuadrada(2), matematica.seno(matematica.pi() / 2))
+//
+// A interface segue a do pacote npm @designliquido/delegua-matematica, usado pelo
+// delegua-node. Funções transcendentes (logaritmo, seno, cosseno, arcoTangente...) são
+// calculadas em Delégua, por redução de argumento e séries, com erro da ordem de 1e-15.
+
+// ── Constantes e auxiliares ──
+
+var PI = 3.141592653589793
+var LN2 = 0.6931471805599453
+var E = 2.718281828459045
+
+funcao exigirNumero(valor, mensagem) {
+    se valor == nulo {
+        falhar mensagem
+    }
+    var tipoValor = tipo de valor
+    se tipoValor != "número" e tipoValor != "numero" e tipoValor != "inteiro" e tipoValor != "real" {
+        falhar mensagem
+    }
+}
+
+funcao absoluto(valor) {
+    se valor < 0 {
+        retorna -valor
+    }
+    retorna valor
+}
+
+// Maior inteiro <= valor.
+funcao piso(valor) {
+    var truncado = inteiro(valor)
+    se truncado > valor {
+        retorna truncado - 1
+    }
+    retorna truncado
+}
+
+// Valor com `casas` casas decimais, em texto (como Number.prototype.toFixed).
+funcao formatarFixo(valor, casas) {
+    var sinal = ""
+    var positivo = valor
+    se positivo < 0 {
+        sinal = "-"
+        positivo = -positivo
+    }
+    var fator = 10 ** casas
+    var escalado = piso(positivo * fator + 0.5)
+    var digitos = texto(escalado)
+    enquanto digitos.tamanho() < casas + 1 {
+        digitos = "0" + digitos
+    }
+    se casas == 0 {
+        retorna sinal + digitos
+    }
+    var corte = digitos.tamanho() - casas
+    var resultado = digitos.subtexto(0, corte) + "." + digitos.subtexto(corte, digitos.tamanho())
+    // -0.00 → 0.00
+    se sinal == "-" e escalado == 0 {
+        retorna resultado
+    }
+    retorna sinal + resultado
+}
+
+funcao arredondarCasas(valor, casas) {
+    var fator = 10 ** casas
+    se valor < 0 {
+        retorna -piso(-valor * fator + 0.5) / fator
+    }
+    retorna piso(valor * fator + 0.5) / fator
+}
+
+// ── Funções algébricas ──
+
+funcao exp(valor) {
+    retorna E ** valor
+}
+
+// Logaritmo natural: valor = m · 2^k com m em [1, 2); ln(m) = 2·atanh((m - 1) / (m + 1)).
+funcao logaritmo(valor) {
+    exigirNumero(valor, "Valor para logaritmo() inválido.")
+    se valor < 0 {
+        retorna 0 / 0
+    }
+    se valor == 0 {
+        retorna -1 / 0
+    }
+    var m = valor
+    var k = 0
+    enquanto m >= 2 {
+        m = m / 2
+        k = k + 1
+    }
+    enquanto m < 1 {
+        m = m * 2
+        k = k - 1
+    }
+    var z = (m - 1) / (m + 1)
+    var z2 = z * z
+    var termo = z
+    var soma = 0
+    var n = 1
+    enquanto n < 200 {
+        var parcela = termo / n
+        soma = soma + parcela
+        se absoluto(parcela) < 0.000000000000000001 {
+            sustar
+        }
+        termo = termo * z2
+        n = n + 2
+    }
+    retorna 2 * soma + k * LN2
+}
+
+funcao potencia(base, expoente) {
+    retorna base ** expoente
+}
+
+funcao raizQuadrada(valor) {
+    exigirNumero(valor, "Valor para raizQuadrada() inválido.")
+    se valor < 0 {
+        retorna 0 / 0
+    }
+    retorna valor ** 0.5
+}
+
+// A função global `aleatorio` é guardada antes de o pacote declarar a sua, de mesmo nome.
+var aleatorioGlobal = aleatorio
+
+funcao aleatorio() {
+    retorna aleatorioGlobal()
+}
+
+// ── Trigonometria ──
+
+funcao pi() {
+    retorna PI
+}
+
+funcao graus(angulo) {
+    exigirNumero(angulo, "Ângulo para graus() inválido.")
+    retorna angulo * (180 / PI)
+}
+
+funcao radiano(angulo) {
+    exigirNumero(angulo, "Argumento para radiano() inválido.")
+    retorna angulo * (PI / 180)
+}
+
+// Redução de argumento como no fdlibm: x = n·(π/2) + r, com |r| <= π/4 e π/2 dividido em
+// partes (PIO2_1 tem só os bits mais altos, para que n·PIO2_1 seja exato), o que mantém a
+// precisão para ângulos grandes. Devolve [r, n mod 4].
+var PIO2_1 = 1.5707963267341256
+var PIO2_1T = 0.0000000000607710050650619224932
+var PIO2_2 = 0.000000000060771005063039659766
+var PIO2_2T = 0.00000000000000000000202226624879595063154
+
+funcao reduzirAngulo(angulo) {
+    var n = piso(angulo / (PI / 2) + 0.5)
+    var y = angulo - n * PIO2_1
+    var t = y
+    var w = n * PIO2_2
+    y = t - w
+    w = n * PIO2_2T - ((t - y) - w)
+    var r = y - w
+    var quadrante = n % 4
+    se quadrante < 0 {
+        quadrante = quadrante + 4
+    }
+    var reducao = [r, quadrante]
+    retorna reducao
+}
+
+// Série de Taylor de seno para |x| <= π/4.
+funcao serieSeno(x) {
+    var x2 = x * x
+    var termo = x
+    var soma = x
+    var n = 1
+    enquanto n < 30 {
+        termo = -termo * x2 / ((2 * n) * (2 * n + 1))
+        soma = soma + termo
+        se absoluto(termo) < 0.000000000000000001 {
+            sustar
+        }
+        n = n + 1
+    }
+    retorna soma
+}
+
+funcao serieCosseno(x) {
+    var x2 = x * x
+    var termo = 1
+    var soma = 1
+    var n = 1
+    enquanto n < 30 {
+        termo = -termo * x2 / ((2 * n - 1) * (2 * n))
+        soma = soma + termo
+        se absoluto(termo) < 0.000000000000000001 {
+            sustar
+        }
+        n = n + 1
+    }
+    retorna soma
+}
+
+// seno de n·(π/2) + r, pelo quadrante.
+funcao senoReduzido(reducao) {
+    var r = reducao[0]
+    var quadrante = reducao[1]
+    se quadrante == 0 { retorna serieSeno(r) }
+    se quadrante == 1 { retorna serieCosseno(r) }
+    se quadrante == 2 { retorna -serieSeno(r) }
+    retorna -serieCosseno(r)
+}
+
+funcao cossenoReduzido(reducao) {
+    var r = reducao[0]
+    var quadrante = reducao[1]
+    se quadrante == 0 { retorna serieCosseno(r) }
+    se quadrante == 1 { retorna -serieSeno(r) }
+    se quadrante == 2 { retorna -serieCosseno(r) }
+    retorna serieSeno(r)
+}
+
+funcao seno(angulo) {
+    exigirNumero(angulo, "Ângulo para seno() inválido.")
+    retorna senoReduzido(reduzirAngulo(angulo))
+}
+
+funcao cosseno(angulo) {
+    exigirNumero(angulo, "Ângulo para cosseno() inválido.")
+    retorna cossenoReduzido(reduzirAngulo(angulo))
+}
+
+funcao tangente(angulo) {
+    exigirNumero(angulo, "Ângulo para tangente() inválido.")
+    var reducao = reduzirAngulo(angulo)
+    retorna senoReduzido(reducao) / cossenoReduzido(reducao)
+}
+
+// Arco tangente: |x| > 1 usa atan(x) = ±π/2 - atan(1/x); depois, duas reduções pela
+// meia-tangente (atan(x) = 2·atan(x / (1 + √(1 + x²)))) deixam |x| < 0,2 para a série.
+funcao arcoTangente(valor) {
+    exigirNumero(valor, "Argumento para arcoTangente() inválido.")
+    se valor < 0 {
+        retorna -arcoTangente(-valor)
+    }
+    se valor > 1 {
+        retorna PI / 2 - arcoTangente(1 / valor)
+    }
+    var x = valor
+    var fator = 1
+    var reducoes = 0
+    enquanto reducoes < 2 {
+        x = x / (1 + (1 + x * x) ** 0.5)
+        fator = fator * 2
+        reducoes = reducoes + 1
+    }
+    var x2 = x * x
+    var termo = x
+    var soma = 0
+    var n = 1
+    enquanto n < 200 {
+        var parcela = termo / n
+        soma = soma + parcela
+        se absoluto(parcela) < 0.000000000000000001 {
+            sustar
+        }
+        termo = -termo * x2
+        n = n + 2
+    }
+    retorna fator * soma
+}
+
+funcao arcoSeno(valor) {
+    exigirNumero(valor, "Argumento para arcoSeno() inválido.")
+    se valor > 1 ou valor < -1 {
+        retorna 0 / 0
+    }
+    se valor == 1 {
+        retorna PI / 2
+    }
+    se valor == -1 {
+        retorna -PI / 2
+    }
+    retorna arcoTangente(valor / (1 - valor * valor) ** 0.5)
+}
+
+funcao arcoCosseno(valor) {
+    exigirNumero(valor, "Argumento para arcoCosseno() inválido.")
+    se valor > 1 ou valor < -1 {
+        retorna 0 / 0
+    }
+    retorna PI / 2 - arcoSeno(valor)
+}
+
+// ── Miscelânea ──
+
+funcao arredondarParaBaixo(valor) {
+    retorna piso(valor)
+}
+
+// Número → texto com `casasDecimais` casas (padrão 2), como toFixed. Vetor (ou matriz) →
+// os mesmos números arredondados, no próprio vetor.
+funcao aprox(valor, casasDecimais = 2) {
+    var tipoValor = tipo de valor
+    se tipoValor == "número" ou tipoValor == "numero" ou tipoValor == "inteiro" ou tipoValor == "real" {
+        retorna formatarFixo(valor, casasDecimais)
+    }
+    var i = 0
+    enquanto i < valor.tamanho() {
+        var elemento = valor[i]
+        var tipoElemento = tipo de elemento
+        se tipoElemento == "número" ou tipoElemento == "numero" ou tipoElemento == "inteiro" ou tipoElemento == "real" {
+            valor[i] = arredondarCasas(elemento, casasDecimais)
+        } senao {
+            var j = 0
+            enquanto j < elemento.tamanho() {
+                elemento[j] = arredondarCasas(elemento[j], casasDecimais)
+                j = j + 1
+            }
+        }
+        i = i + 1
+    }
+    retorna valor
+}
+
+// Passeio aleatório a partir de 100, com passos em [-1, 1), arredondado a 2 casas.
+funcao pontosAleatorios(numeroPontos) {
+    var pontos = [100]
+    var i = 1
+    enquanto i < numeroPontos {
+        pontos.adicionar(pontos[i - 1] + aleatorio() * 2 - 1)
+        i = i + 1
+    }
+    retorna aprox(pontos, 2)
+}
+
+// ── Cálculo ──
+
+// Restringe `valor` ao intervalo [minimo, maximo].
+funcao limite(valor, minimo, maximo) {
+    se valor < minimo {
+        retorna minimo
+    }
+    se valor > maximo {
+        retorna maximo
+    }
+    retorna valor
+}
+
+// ── Financeira (taxa em porcentagem) ──
+
+funcao jurosSimples(capital, taxaDeJuros, tempo) {
+    retorna capital * (taxaDeJuros / 100) * tempo
+}
+
+funcao jurosCompostos(capital, taxaDeJuros, tempo) {
+    var montante = capital * (1 + taxaDeJuros / 100) ** tempo
+    retorna montante - capital
+}
+
+// ── Funções de primeiro e segundo grau ──
+
+funcao xVertice(a, b, c) {
+    retorna -b / (2 * a)
+}
+
+// -Δ / (4a). (O delegua-matematica calcula (-Δ / 4) · a.)
+funcao yVertice(a, b, c) {
+    retorna -(b * b - 4 * a * c) / (4 * a)
+}
+
+// `cardinalidade` valores igualmente espaçados de valorInicial a valorDeParada.
+funcao linspace(valorInicial, valorDeParada, cardinalidade) {
+    var lista = []
+    se cardinalidade == 1 {
+        lista.adicionar(valorInicial)
+        retorna lista
+    }
+    var passo = (valorDeParada - valorInicial) / (cardinalidade - 1)
+    var i = 0
+    enquanto i < cardinalidade {
+        lista.adicionar(valorInicial + passo * i)
+        i = i + 1
+    }
+    retorna lista
+}
+
+// ── Álgebra linear ──
+
+// Soma dos elementos de um vetor ou de uma matriz (vetor de vetores).
+funcao somaElementosMatriz(matriz) {
+    var soma = 0
+    var i = 0
+    enquanto i < matriz.tamanho() {
+        var linha = matriz[i]
+        var tipoLinha = tipo de linha
+        se tipoLinha == "vetor" ou texto(tipoLinha).terminaCom("[]") {
+            var j = 0
+            enquanto j < linha.tamanho() {
+                soma = soma + linha[j]
+                j = j + 1
+            }
+        } senao {
+            soma = soma + linha
+        }
+        i = i + 1
+    }
+    retorna soma
+}
+
+// `numeroPontos` (padrão 7) abscissas espaçadas por `distancia`, centradas em valorPontoCentral.
+funcao gerarPontosAbscissa(distancia, valorPontoCentral, numeroPontos = 7) {
+    se numeroPontos == nulo ou numeroPontos == 0 {
+        numeroPontos = 7
+    }
+    var inicial = valorPontoCentral - inteiro(numeroPontos / 2) * distancia
+    var pontos = []
+    var i = 0
+    enquanto i < numeroPontos {
+        pontos.adicionar(inicial + i * distancia)
+        i = i + 1
+    }
+    retorna pontos
+}
+
+// ── Geometria plana ──
+
+funcao areaCirculo(raio) {
+    retorna PI * raio * raio
+}
+
+funcao areaQuadrado(lado) {
+    retorna lado * lado
+}
+
+funcao areaRetangulo(ladoX, ladoY) {
+    retorna ladoX * ladoY
+}
+
+funcao areaLosango(diagonalMaior, diagonalMenor) {
+    retorna diagonalMaior * diagonalMenor / 2
+}
+
+funcao areaTrapezio(baseMaior, baseMenor, altura) {
+    retorna (baseMaior + baseMenor) * altura / 2
+}
+
+funcao areaTriangulo(base, altura) {
+    retorna base * altura / 2
+}
+
+// Atenção à ordem dos argumentos, que segue a do delegua-matematica: (x1, x2, y1, y2).
+funcao distanciaDoisPontos(x1, x2, y1, y2) {
+    retorna raizQuadrada((x2 - x1) ** 2 + (y2 - y1) ** 2)
+}
+
+funcao pontoMedio(x1, x2, y1, y2) {
+    // Coordenadas em variáveis: o avaliador sintático do delegua-node não aceita um vetor
+    // literal que começa com parênteses, como [(x2 + x1) / 2, ...].
+    var xMedio = (x2 + x1) / 2
+    var yMedio = (y2 + y1) / 2
+    var ponto = [xMedio, yMedio]
+    retorna ponto
+}
+
+// ── Vetores ──
+
+funcao comprimentoVetor(vetor) {
+    retorna vetor.tamanho()
+}
+
+funcao numeroOcorrencias(vetor, valor) {
+    var contagem = 0
+    var i = 0
+    enquanto i < vetor.tamanho() {
+        se vetor[i] == valor {
+            contagem = contagem + 1
+        }
+        i = i + 1
+    }
+    retorna contagem
+}
